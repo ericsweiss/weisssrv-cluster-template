@@ -3,9 +3,12 @@
 {%- if use_unifi %}{% set _ = roots.append(('unifi', 'unifi-network')) %}{% endif -%}
 ---
 # Files beyond .gitlab-ci.yml and ansible/requirements.yml that repeat the
-# library tag, one entry per rendered Terraform root so a root that stops pinning
-# fails by name. check-lib-pins.py's docstring owns the entry contract.
+# library tag: the recorded answer, and one entry per Terraform root so a root
+# that stops pinning fails by name. check-lib-pins.py's docstring owns the rest.
 sites:
+  # copier replays the recorded answer on every update, so a bump moves it too.
+  - path: .copier-answers.yml
+    pattern: '\nlib_ref: (v\d+\.\d+\.\d+)\n'
 {%- for dir, module in roots %}
   - path: terraform/{{ dir }}/main.tf
     pattern: '//terraform/modules/{{ module }}\?ref=(v\d+\.\d+\.\d+)'

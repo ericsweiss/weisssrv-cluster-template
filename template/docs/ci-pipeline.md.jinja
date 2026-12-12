@@ -157,7 +157,8 @@ authoritative list. Each suite's docstring says what it fails on.
 addresses outside `cluster_lan_cidr`.
 
 Each suite's `changes:` rule is derived from what it reads: `test_lib_pins.py`
-from `ansible/requirements.yml`, `Taskfile.yml` and `terraform/*/*.tf`;
+from `ansible/requirements.yml`, `.copier-answers.yml`, `Taskfile.yml` and
+`terraform/*/*.tf`;
 `test_cluster_invariants.py` from `hosts.yml`, `.copier-answers.yml`,
 `ansible/playbooks/**` and `scripts/deploy-coverage.conf`. Widen the rule in the
 same commit that widens what a suite reads.
@@ -699,10 +700,11 @@ embedded in the MR description rather than committed.
 `.gitlab-ci.yml`'s `spec:` header and every pin derived from it: each
 `include: ref:`, `variables.WEISSSRV_LIB_REF`, the `version:` in
 `ansible/requirements.yml` and each site `scripts/lib-ref-sites.yml` names (the
-Terraform `?ref=` on every module source). `Taskfile.yml`'s `LIB_REF` reads
-`--print`, so it follows with no edit. Do it in one MR and record it in
-`.copier-answers.yml` by re-running `copier update`. `tests/test_lib_pins.py`
-is the pipeline's own arm over all four pin families — a stale `version:` in
+Terraform `?ref=` on every module source and the `lib_ref` answer in
+`.copier-answers.yml`, so the next `copier update` replays the new tag).
+`Taskfile.yml`'s `LIB_REF` reads `--print`, so it follows with no edit. Do it
+in one MR. `tests/test_lib_pins.py` is the pipeline's own arm over all four pin
+families — a stale `version:` in
 `requirements.yml` is the one that keeps the pipeline green while every deploy
 job installs the OLD role code. There is no dependency bot for it: a library
 bump can change job behaviour and role interfaces, so it is deliberate. `docs/RUNBOOKS.md` § The platform library is the full procedure,

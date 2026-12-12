@@ -128,6 +128,26 @@ def test_a_root_pinning_no_library_module_is_reported(tmp_path) -> None:
     assert [ref for _path, ref in _module_refs(tmp_path / "pinned")] == ["v1.2.3"]
 
 
+ANSWERS_FILE = REPO / ".copier-answers.yml"
+
+
+@pytest.mark.skipif(not ANSWERS_FILE.is_file(), reason="no copier answers recorded")
+def test_a_bump_moves_the_recorded_lib_ref() -> None:
+    """copier replays the recorded `lib_ref` on every update, so an answer a
+    `--bump` left behind renders the old tag into whatever the next update
+    touches. Planned only: nothing is written."""
+    planned = dict(check_lib_pins.plan_fix_sites(CI_FILE, "v999.0.0"))
+    assert ANSWERS_FILE in planned, (
+        ".copier-answers.yml matches no site in scripts/lib-ref-sites.yml, so "
+        "`check-lib-pins.py --bump` leaves its lib_ref behind"
+    )
+    before = yaml.safe_load(ANSWERS_FILE.read_text(encoding="utf-8"))
+    after = yaml.safe_load(planned[ANSWERS_FILE])
+    assert after == {**before, "lib_ref": "v999.0.0"}, (
+        "the planned rewrite changes more of .copier-answers.yml than its lib_ref"
+    )
+
+
 def test_the_taskfile_derives_the_ref_from_the_declared_input() -> None:
     """`task lib:sync` and the molecule image must read the pipeline's declared
     ref, not a second literal only a local run sees."""

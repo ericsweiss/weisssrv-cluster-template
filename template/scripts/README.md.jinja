@@ -170,7 +170,7 @@ Not vendored at the pinned ref — this repository owns them.
 | `netpol-except.yaml` | `check-netpol-except-parity.py` | Egress rules that deliberately carry no peers, each with a rationale |
 | `kustomization-exempt.yaml` | `check-kustomization.py` | Manifests no kustomization lists because they are applied by hand, each with a reason |
 | `alertmanager-behaviour.yaml` | `check-alertmanager-behaviour.py` | The receiver each labelled alert must reach, the alertnames the chart ships rather than this repository, and the escalation pairs |
-| `lib-ref-sites.yml` | `check-lib-pins.py` | Every file beyond `.gitlab-ci.yml` and `ansible/requirements.yml` that repeats the library release tag — one entry per Terraform root. An entry matching no ref fails |
+| `lib-ref-sites.yml` | `check-lib-pins.py` | Every file beyond `.gitlab-ci.yml` and `ansible/requirements.yml` that repeats the library release tag: the `lib_ref` answer in `.copier-answers.yml` and one entry per Terraform root. An entry matching no ref fails |
 | `comment-length.yaml` | `check-comment-length.py` | Scan scope, and the vendored copies the gate skips because their comments are the library's |
 | `kubeconform-expected-skipped.txt` | `kubeconform-skipped.py` | apiVersion/Kind pairs allowed to validate against no schema. Ships empty: the pinned CRD catalog covers every kind here, so a skip is a new CRD or a failed catalog fetch |
 | `vendored-manifest.yml` | the library's `check-vendored-copies.py`, via `tests/test_vendored_byte_identity.py` | Which files here (and at the repo root) are library copies, and which are declared forks |

@@ -39,8 +39,8 @@ then a pin bump here. The whole bump lands in one merge request.
    `docs/VERSIONING.md` § Releases are cut automatically owns that.
 2. `scripts/check-lib-pins.py --bump vX.Y.Z`. It moves the declared `lib_ref`
    input in `.gitlab-ci.yml` and every pin derived from it: the `include:`
-   refs, `ansible/requirements.yml` and each Terraform `?ref=` the
-   `scripts/lib-ref-sites.yml` list names.
+   refs, `ansible/requirements.yml`, and each Terraform `?ref=` and the
+   `.copier-answers.yml` `lib_ref` the `scripts/lib-ref-sites.yml` list names.
 3. `task lib:sync` refreshes `.weisssrv-lib/` at the new ref. Re-vendor every
    file the manifest lists, which covers more than `scripts/`:
 
