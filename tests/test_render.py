@@ -3220,6 +3220,22 @@ def test_runbook_index_lists_every_section():
     )
 
 
+def test_the_host_join_step_keeps_the_corosync_key_root_only(cluster):
+    """Before the 9.1.18 pve-cluster packages `pvecm add` leaves
+    /etc/corosync/authkey world-readable, and the template takes Proxmox VE 9.0
+    on, so step 1 sets mode and owner right after the join, before the admin user."""
+    runbooks = (cluster.path / "docs" / "RUNBOOKS.md").read_text()
+    assert "### A hypervisor host" in runbooks, "the hypervisor join runbook is gone"
+    step = runbooks.split("### A hypervisor host", 1)[1].split("\n2. ", 1)[0]
+    assert "pvecm add" in step, "the hypervisor step 1 no longer joins the cluster"
+    after_join = step.split("pvecm add", 1)[1]
+    for command in (
+        "chmod 0400 /etc/corosync/authkey",
+        "chown root:root /etc/corosync/authkey",
+    ):
+        assert command in after_join, f"step 1 does not run `{command}` after `pvecm add`"
+
+
 # CI runner sizing. partials/ci-sizing.jinja holds both runner tiers' capacity
 # model; these gates hold it to the reference cluster it was calibrated against
 # and to the invariants a quota must satisfy.

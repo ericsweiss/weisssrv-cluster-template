@@ -1281,6 +1281,38 @@ def test_lib_ref_validator_takes_release_tags_only():
     assert not _validator_message("lib_ref", lib_ref=f"v{floor[0]}.{floor[1] + 1}.0")
 
 
+# The version list the lib_ref validator refuses anything below.
+_FLOOR_LITERAL = re.compile(r"\|\s*list\)\s*<\s*\[\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\]")
+
+
+def lib_ref_floor_drift(validator: str, default: str) -> list[str]:
+    """Why the validator's floor literal is not the default tag, if it is not."""
+    found = _FLOOR_LITERAL.findall(validator)
+    if len(found) != 1:
+        return [f"expected one floor literal in the lib_ref validator, found {found}"]
+    floor = [int(part) for part in found[0]]
+    want = [int(part) for part in default.lstrip("v").split(".")]
+    if floor != want:
+        return [f"the lib_ref validator's floor is {floor}, but the default is {default}"]
+    return []
+
+
+def test_lib_ref_floor_is_the_default():
+    """The floor moves by hand with every bump, and the one-below probe above
+    cannot see a floor left a minor behind: v0.18.0 shipped the default v0.26.0
+    over the floor [0, 25, 2], so v0.25.2 was accepted and the probe passed."""
+    lib_ref = QUESTIONS["lib_ref"]
+    assert lib_ref_floor_drift(lib_ref["validator"], lib_ref["default"]) == []
+
+
+def test_a_floor_behind_the_default_is_reported():
+    """Mutation case: the drift helper sees a stale floor and a missing one."""
+    validator = "{% elif (lib_ref[1:].split('.') | map('int') | list) < [0, 25, 2] %}"
+    assert lib_ref_floor_drift(validator, "v0.26.0")
+    assert lib_ref_floor_drift(validator, "v0.25.2") == []
+    assert lib_ref_floor_drift("{% if not lib_ref %}{% endif %}", "v0.25.2")
+
+
 _TAG_LITERAL = re.compile(r"\bv\d+\.\d+\.\d+\b")
 
 

@@ -43,7 +43,11 @@ two or more compute nodes. Fewer nodes work, with caveats noted below.
   one node whose loss stops the cluster.
 - Proxmox VE **9.0 or newer**, clustered (`pvecm create` / `pvecm add`) so HA and
   replication are available. A single-node install works for evaluation; HA
-  rules and storage replication are then inert.
+  rules and storage replication are then inert. On each node that joins with
+  `pvecm add`, keep the corosync key root-only right after the join:
+  `chmod 0400 /etc/corosync/authkey` and `chown root:root /etc/corosync/authkey`.
+  Step 1 of RUNBOOKS § A hypervisor host in your generated repository has the
+  same commands.
 - Virtualization extensions and, if you plan to pass a GPU through, **IOMMU**
   enabled in firmware.
 - A UPS is strongly recommended. The template does not require one.

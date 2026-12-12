@@ -460,7 +460,9 @@ scripts/check-lib-pins.py --bump vX.Y.Z
 It rewrites `.gitlab-ci.yml`'s declared `lib_ref` input, every `include: ref:`
 reading it, the `version:` in `ansible/requirements.yml` and each site
 `scripts/lib-ref-sites.yml` names — the `?ref=` on every Terraform module
-source. `Taskfile.yml`'s `LIB_REF` reads `--print`, so it follows with no edit.
+source and the `lib_ref` answer in `.copier-answers.yml`, which the next
+`copier update` replays. `Taskfile.yml`'s `LIB_REF` reads `--print`, so it
+follows with no edit.
 
 ```bash
 task ansible:install-collections    # re-installs the collection at the new ref
@@ -502,6 +504,14 @@ than from any band written down elsewhere.
 ### A hypervisor host
 
 1. Install the OS, static address, join the cluster (`pvecm add <existing-node>`).
+   Still on the new node, keep the corosync key root-only (`0400 root:root`):
+
+   ```bash
+   chmod 0400 /etc/corosync/authkey
+   chown root:root /etc/corosync/authkey
+   stat -c '%a %U:%G' /etc/corosync/authkey   # 400 root:root
+   ```
+
 2. Create the admin user with passwordless sudo and deploy your SSH key. Ansible
    needs this to exist before it can do anything. From a workstation that can
    still reach the host as root:

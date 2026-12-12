@@ -128,6 +128,45 @@ after a `lib_ref` bump, or generate with `--vcs-ref HEAD` to take `main`.
 [VERSIONING.md](https://github.com/ericsweiss/weisssrv-lib/blob/main/docs/VERSIONING.md)
 is what says whether that pin is allowed to break it.
 
+## Taking a library release
+
+A library tag reaches this template after the reference cluster has run it:
+its own pin bump to that tag is merged, with green deploy and verify jobs.
+Then, here:
+
+1. One merge request, subject `feat(lib)!: weisssrv-lib vX.Y.Z`, trailer
+   `BREAKING CHANGE: lib_ref answers older than vX.Y.Z are refused when given,
+   and copier update --defaults replaces a recorded one with vX.Y.Z`, on one
+   line. The trailer goes into the squash commit message the merge sets: the
+   project's squash template keeps only the title and the merge-request
+   reference, and the release notes print a breaking commit's trailer, or its
+   subject when it has none.
+   `scripts/check-lib-pins.py --bump vX.Y.Z` moves this pipeline's declared
+   input and `copier.yml`'s `lib_ref` default. The validator's floor moves to
+   the same tag by hand, and `tests/test_copier_config.py` holds the floor
+   equal to the default. Both copy sets are re-vendored at the new tag
+   (§ Vendored copies). Template work that waited for that tag rides along.
+2. The `release` job cuts the template tag when it merges. Nobody tags by hand.
+
+The `!` is deliberate: the floor moves with every bump, and a validator that
+refuses an answer it accepted before is MAJOR, which is MINOR while 0.x.
+
+A generated cluster follows with its own `scripts/check-lib-pins.py --bump
+vX.Y.Z`, which also rewrites the `lib_ref` its `.copier-answers.yml` records,
+and takes the template release through `copier update`
+(§ What `copier update` does across versions).
+
+A library fix release reaches this template only when it changes a file the
+template vendors or renders, or a role or include a generated cluster runs.
+Then it is a `fix(lib)!:` release of the same shape; otherwise it waits for
+the next library release.
+
+Rolling back: a `revert:` cuts no tag, so the bad release stays the newest.
+The way back is a `feat(lib):` merge request that restores the previous default
+and floor. Moving the default back changes what every new copy resolves, so it
+cuts a minor release like any default change (§ MAJOR / MINOR / PATCH). A
+generated repository that already updated reverts its own update.
+
 ## How a consumer pins a version
 
 A generated repository records the template ref it was built from in
